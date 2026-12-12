@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 오피스 · 피클 × 메타 뮤즈</title>
+<meta name="description" content="피클AI와 메타 뮤즈가 한 방에서 회의하고 결론을 정리하는 AI 오피스">
+<meta name="theme-color" content="#f4f6f4">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2315211b'/%3E%3Ctext x='32' y='42' font-family='system-ui,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EAI%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f6f4;
+    --surface:#ffffff;
+    --surface-2:#fbfcfb;
+    --ink:#15211b;
+    --ink-2:#41504a;
+    --muted:#7d8a84;
+    --line:#e4e8e4;
+    --line-2:#eef1ee;
+    --green:#2f6b46;
+    --green-2:#3f8a5b;
+    --green-soft:#edf7f0;
+    --purple:#6b5ad4;
+    --purple-soft:#f1efff;
+    --amber:#b8791e;
+    --shadow:0 1px 2px rgba(16,32,24,.05), 0 10px 28px rgba(16,32,24,.07);
+    --shadow-sm:0 1px 2px rgba(16,32,24,.05), 0 4px 12px rgba(16,32,24,.05);
+    --r-lg:20px;
+    --r-md:16px;
+    --r-sm:12px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Pretendard","Apple SD Gothic Neo",-apple-system,BlinkMacSystemFont,"Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #eef4ef 0%, rgba(238,244,239,0) 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  button{font:inherit;color:inherit;cursor:pointer}
+  textarea{font:inherit}
+
+  .app{
+    display:flex;flex-direction:column;
+    width:100%;max-width:600px;
+    height:100dvh;
+    margin:0 auto;
+    background:var(--bg);
+    position:relative;
+  }
+  @media (min-width:760px){
+    body{padding:24px 0}
+    .app{
+      height:calc(100dvh - 48px);
+      border-radius:26px;
+      overflow:hidden;
+      box-shadow:0 24px 60px rgba(20,40,30,.12), 0 2px 0 rgba(255,255,255,.6) inset;
+      border:1px solid rgba(20,40,30,.06);
+    }
+  }
+
+  /* ── header ── */
+  .topbar{
+    flex:none;
+    display:flex;align-items:center;gap:12px;
+    padding:14px 16px 10px;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line-2);
+    position:relative;z-index:3;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{
+    width:38px;height:38px;border-radius:12px;
+    background:linear-gradient(150deg,#1d2b23,#0f1814);
+    color:#fff;font-weight:800;font-size:15px;letter-spacing:-.02em;
+    display:grid;place-items:center;flex:none;
+    box-shadow:0 4px 12px rgba(15,24,20,.24);
+  }
+  .brand-txt{min-width:0}
+  .brand-txt h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .brand-txt p{margin:2px 0 0;font-size:11.5px;color:var(--muted);letter-spacing:-.01em}
+  .topbar .spacer{flex:1}
+  .btn-settings{
+    flex:none;
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 13px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-2);
+    box-shadow:var(--shadow-sm);
+    transition:.15s;
+  }
+  .btn-settings:hover{border-color:#cfd8d2;color:var(--ink)}
+  .btn-settings:active{transform:scale(.97)}
+  @media (max-width:400px){ .btn-settings .lbl{display:none} .btn-settings{padding:8px 10px} }
+
+  /* ── tabs ── */
+  .tabs{
+    flex:none;display:flex;gap:4px;
+    padding:6px 12px 0;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line-2);
+    position:relative;z-index:3;
+  }
+  .tab{
+    flex:1;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    padding:11px 8px 12px;
+    background:none;border:0;border-bottom:2.5px solid transparent;
+    font-size:13.5px;font-weight:600;color:var(--muted);
+    letter-spacing:-.02em;
+    transition:.15s;
+  }
+  .tab .em{font-size:15px;opacity:.85}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:750}
+  .tab[aria-selected="true"] .em{opacity:1}
+
+  /* ── main scroll ── */
+  main{
+    flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    scroll-behavior:smooth;
+  }
+  .panel{padding:0 0 8px}
+
+  .section-head{
+    position:sticky;top:0;z-index:2;
+    padding:14px 16px 10px;
+    background:linear-gradient(to bottom, var(--bg) 72%, rgba(244,246,244,.75));
+    backdrop-filter:blur(6px);
+  }
+  .section-head .row{display:flex;align-items:flex-start;gap:10px}
+  .section-head h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+  .section-head .sub{margin:3px 0 0;font-size:11.8px;color:var(--muted);letter-spacing:-.01em}
+  .pill-time{
+    margin-left:auto;flex:none;
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 11px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);
+    font-size:11px;font-weight:600;color:var(--ink-2);
+    font-variant-numeric:tabular-nums;
+    box-shadow:var(--shadow-sm);
+    white-space:nowrap;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:#37a86b;flex:none;box-shadow:0 0 0 3px rgba(55,168,107,.14)}
+  .dot.idle{background:#b9c4be;box-shadow:0 0 0 3px rgba(185,196,190,.18)}
+  .dot.err{background:#d1584f;box-shadow:0 0 0 3px rgba(209,88,79,.16)}
+
+  /* mode banner */
+  .mode-note{
+    margin:2px 16px 12px;
+    display:flex;align-items:flex-start;gap:8px;
+    padding:10px 12px;
+    background:#fff;
+    border:1px dashed #d8e0da;
+    border-radius:var(--r-sm);
+    font-size:11.5px;color:var(--ink-2);line-height:1.45;
+  }
+  .mode-note b{font-weight:700}
+  .mode-note.live{border-style:solid;border-color:#cfe4d7;background:#f4faf6}
+  .mode-note.error{border-style:solid;border-color:#f0d2cf;background:#fdf5f4;color:#8a3b34}
+  .mode-note button{
+    margin-left:auto;flex:none;
+    background:none;border:0;padding:0 0 0 4px;
+    font-size:11.5px;font-weight:700;color:var(--green);text-decoration:underline;
+    text-underline-offset:2px;
+  }
+
+  /* turn selector */
+  .turn-bar{
+    margin:0 16px 14px;
+    display:flex;align-items:center;gap:10px;
+    padding:8px 10px 8px 14px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    box-shadow:var(--shadow-sm);
+  }
+  .turn-bar .lbl{font-size:12px;font-weight:600;color:var(--ink-2);flex:none}
+  .seg{margin-left:auto;display:flex;gap:4px;background:#f1f4f1;padding:3px;border-radius:999px}
+  .seg button{
+    padding:6px 12px;border:0;border-radius:999px;background:none;
+    font-size:12px;font-weight:650;color:var(--muted);letter-spacing:-.01em;
+    transition:.15s;
+  }
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(20,40,30,.12)}
+
+  /* ── feed ── */
+  .feed{padding:0 16px 8px;display:flex;flex-direction:column;gap:10px}
+
+  .empty{
+    text-align:center;padding:36px 18px 28px;color:var(--muted);
+  }
+  .empty .big{font-size:30px;line-height:1;margin-bottom:12px}
+  .empty h3{margin:0 0 6px;font-size:14px;font-weight:750;color:var(--ink-2)}
+  .empty p{margin:0;font-size:12.2px;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:16px}
+  .chips button{
+    padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;
+    font-size:11.8px;color:var(--ink-2);box-shadow:var(--shadow-sm);
+  }
+  .chips button:active{transform:scale(.98)}
+
+  .msg{display:flex;flex-direction:column;max-width:100%}
+  .msg.user{align-items:flex-end}
+  .msg.left{align-items:flex-start}
+  .who{
+    display:flex;align-items:center;gap:6px;
+    margin:0 0 5px 2px;font-size:11.5px;font-weight:700;color:var(--ink-2);
+    letter-spacing:-.01em;
+  }
+  .who .em{font-size:14px}
+  .who .tag{
+    font-weight:600;font-size:10px;color:var(--muted);
+    background:#eef2ee;border-radius:999px;padding:1px 6px;
+  }
+  .who.muse{color:#5a4bc4}
+  .who.pickle{color:#2f6b46}
+
+  .bubble{
+    max-width:100%;
+    padding:12px 14px;
+    border-radius:var(--r-md);
+    font-size:13.4px;
+    line-height:1.62;
+    letter-spacing:-.012em;
+    white-space:pre-wrap;
+    word-break:break-word;
+    box-shadow:var(--shadow-sm);
+  }
+  .msg.user .bubble{
+    background:linear-gradient(180deg,#f4f2ff,#eeecff);
+    border:1px solid #e2ddff;
+    border-bottom-right-radius:7px;
+    color:#26205a;
+  }
+  .msg.muse .bubble{
+    background:#fff;
+    border:1px solid var(--line);
+    border-left:3px solid #cfc8ff;
+    border-bottom-left-radius:7px;
+  }
+  .msg.pickle .bubble{
+    background:var(--green-soft);
+    border:1px solid #d5ebdc;
+    border-left:3px solid #9ad3b1;
+    border-bottom-left-radius:7px;
+  }
+  .stamp{
+    margin:5px 3px 0;font-size:10.5px;color:#a3aeaa;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* turn pill */
+  .turnpill{
+    align-self:center;
+    display:inline-flex;align-items:center;gap:6px;
+    margin:4px 0;
+    padding:5px 11px;
+    border-radius:999px;
+    background:#fff;border:1px solid var(--line);
+    font-size:10.8px;font-weight:650;color:var(--muted);
+    letter-spacing:-.01em;
+    box-shadow:0 1px 2px rgba(16,32,24,.04);
+    font-variant-numeric:tabular-nums;
+  }
+  .turnpill .em{font-size:12px}
+  .turnpill.done{color:#2f6b46;background:#f2fbf5;border-color:#d3ecdc}
+
+  /* final card */
+  .final-card{
+    margin:6px 0 4px;
+    border-radius:var(--r-lg);
+    background:linear-gradient(180deg,#ffffff, #f7fdf9);
+    border:1px solid #cfe6d8;
+    box-shadow:0 1px 0 #fff inset, 0 8px 24px rgba(47,107,70,.10);
+    overflow:hidden;
+  }
+  .final-head{
+    display:flex;align-items:center;gap:8px;
+    padding:12px 14px 10px;
+    background:linear-gradient(100deg,#2f6b46,#3f8a5b);
+    color:#fff;
+  }
+  .final-head .t{font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .final-head .m{
+    margin-left:auto;font-size:10.5px;font-weight:650;
+    background:rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;
+    font-variant-numeric:tabular-nums;
+  }
+  .final-body{
+    padding:14px;font-size:13.2px;line-height:1.68;color:#1d2a23;
+    white-space:pre-wrap;word-break:break-word;letter-spacing:-.012em;
+  }
+  .final-foot{
+    display:flex;align-items:center;gap:6px;
+    padding:0 14px 13px;
+    font-size:10.8px;color:#5b7a68;font-weight:600;letter-spacing:-.01em;
+  }
+
+  /* typing */
+  .typing{display:flex;align-items:center;gap:8px;padding:2px 2px 0;font-size:11.5px;color:var(--muted)}
+  .typing .b{display:inline-flex;gap:3px}
+  .typing .b i{width:5px;height:5px;border-radius:50%;background:#b9c7c0;animation:blink 1.2s infinite}
+  .typing .b i:nth-child(2){animation-delay:.18s}
+  .typing .b i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+
+  /* ── dock: agents + composer ── */
+  .dock{
+    flex:none;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background:linear-gradient(to bottom, rgba(244,246,244,.6), var(--bg) 40%);
+    border-top:1px solid var(--line-2);
+    position:relative;z-index:4;
+  }
+  .agents{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .agent{
+    display:flex;align-items:center;gap:9px;
+    padding:9px 11px;
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow-sm);
+    text-align:left;
+    transition:.15s;
+  }
+  .agent .ava{
+    width:28px;height:28px;border-radius:9px;flex:none;
+    display:grid;place-items:center;font-size:15px;
+    background:#f2f4f2;
+  }
+  .agent.muse .ava{background:var(--purple-soft)}
+  .agent.pickle .ava{background:var(--green-soft)}
+  .agent .txt{min-width:0;flex:1}
+  .agent .nm{display:block;font-size:11.8px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .agent .st{display:block;font-size:10px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .agent .badge{
+    flex:none;display:inline-flex;align-items:center;gap:4px;
+    font-size:9.5px;font-weight:700;color:#2f8a5c;
+    background:#f0faf4;border-radius:999px;padding:2px 7px;
+  }
+  .agent .badge.idle{color:#8b9691;background:#f2f4f3}
+  .agent .badge.err{color:#c04a41;background:#fdf0ef}
+  .agent .badge .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+
+  .composer{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--r-lg);
+    padding:8px 8px 6px;
+    box-shadow:var(--shadow);
+  }
+  .composer textarea{
+    width:100%;
+    min-height:44px;max-height:132px;
+    padding:8px 10px;
+    border:0;outline:none;resize:none;
+    background:none;
+    font-size:13.6px;line-height:1.55;letter-spacing:-.012em;
+    color:var(--ink);
+  }
+  .composer textarea::placeholder{color:#a8b3ad}
+  .composer-bar{display:flex;align-items:center;gap:8px;padding:0 4px 2px 10px}
+  .counter{font-size:10.5px;color:#a8b3ad;font-variant-numeric:tabular-nums;flex:none}
+  .counter.warn{color:#c07a2a}
+  .btn-send{
+    margin-left:auto;flex:none;
+    padding:9px 20px;border-radius:12px;border:0;
+    background:linear-gradient(180deg,#357a50,#2b6442);
+    color:#fff;font-size:12.8px;font-weight:750;letter-spacing:-.01em;
+    box-shadow:0 2px 8px rgba(43,100,66,.28);
+    transition:.15s;
+  }
+  .btn-send:disabled{background:#e6ebe7;color:#a9b4ae;box-shadow:none;cursor:default}
+  .btn-send:not(:disabled):active{transform:scale(.98)}
+
+  .foot-note{
+    text-align:center;font-size:10px;color:#a8b3ad;
+    padding:6px 0 0;letter-spacing:-.005em;
+  }
+
+  /* ── sheet ── */
+  .sheet-backdrop{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(16,28,22,.42);
+    backdrop-filter:blur(2px);
+    display:flex;align-items:flex-end;justify-content:center;
+    padding:0;
+    animation:fade .18s ease;
+  }
+  @media (min-width:760px){ .sheet-backdrop{align-items:center;padding:24px} }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{
+    width:100%;max-width:520px;
+    max-height:88dvh;overflow-y:auto;
+    background:#fff;
+    border-radius:22px 22px 0 0;
+    padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -8px 40px rgba(10,20,15,.18);
+    animation:up .22s cubic-bezier(.2,.8,.3,1);
+  }
+  @media (min-width:760px){ .sheet{border-radius:22px;padding-bottom:16px} }
+  @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-grip{width:38px;height:4px;border-radius:99px;background:#e2e7e3;margin:6px auto 4px}
+  .sheet-head{display:flex;align-items:center;gap:10px;padding:10px 20px 4px}
+  .sheet-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .sheet-head .x{
+    margin-left:auto;width:30px;height:30px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;font-size:15px;color:var(--ink-2);
+    display:grid;place-items:center;
+  }
+  .sheet-body{padding:8px 20px 0;display:flex;flex-direction:column;gap:16px}
+  .field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;letter-spacing:-.01em}
+  .field .hint{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 7px}
+  .field input[type=url], .field input[type=text]{
+    width:100%;padding:11px 12px;
+    border:1px solid var(--line);border-radius:12px;
+    font-size:12.8px;color:var(--ink);background:var(--surface-2);
+    outline:none;transition:.15s;
+  }
+  .field input:focus{border-color:#bcd4c5;background:#fff;box-shadow:0 0 0 3px rgba(47,107,70,.08)}
+  .pathbox{
+    display:flex;align-items:center;gap:8px;
+    padding:10px 12px;border-radius:12px;background:#f6f8f6;border:1px solid var(--line-2);
+    font-size:11.5px;color:var(--ink-2);
+  }
+  .pathbox code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#2f4a3a;word-break:break-all}
+  .sheet-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{
+    padding:10px 15px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    font-size:12.3px;font-weight:700;color:var(--ink-2);letter-spacing:-.01em;
+    transition:.15s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(180deg,#357a50,#2b6442);border-color:transparent;color:#fff;box-shadow:0 2px 10px rgba(43,100,66,.24)}
+  .btn.ghost{background:#fff}
+  .btn.danger{color:#b0493f;border-color:#f0d6d3;background:#fdf7f6}
+  .status-line{font-size:11.5px;color:var(--muted);min-height:16px;line-height:1.5}
+  .status-line.ok{color:#2f8a5c}
+  .status-line.err{color:#c04a41}
+  .divider{height:1px;background:var(--line-2);margin:2px 0}
+  .details-box{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .details-box summary{
+    padding:11px 13px;font-size:12px;font-weight:700;cursor:pointer;list-style:none;
+    display:flex;align-items:center;gap:7px;background:var(--surface-2);
+  }
+  .details-box summary::-webkit-details-marker{display:none}
+  .details-box summary .chev{margin-left:auto;transition:.2s;color:var(--muted);font-size:11px}
+  .details-box[open] summary .chev{transform:rotate(180deg)}
+  .details-box .inner{padding:12px 13px;border-top:1px solid var(--line-2)}
+  .prompt-box{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:10.6px;line-height:1.6;color:#33413a;
+    background:#f7f9f7;border:1px solid var(--line-2);border-radius:10px;
+    padding:10px;white-space:pre-wrap;max-height:190px;overflow:auto;
+  }
+  .sheet-foot{font-size:10.5px;color:#a8b3ad;line-height:1.55;padding:0 20px}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);
+    z-index:80;
+    padding:11px 18px;border-radius:999px;
+    background:rgba(21,33,27,.94);color:#fff;
+    font-size:12.3px;font-weight:600;letter-spacing:-.01em;
+    box-shadow:0 10px 30px rgba(10,20,15,.28);
+    opacity:0;pointer-events:none;transition:.22s;
+    max-width:min(88vw,440px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div class="brand-txt">
+        <h1>AI 오피스</h1>
+        <p>피클AI × 메타 뮤즈 회의실</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-settings" id="btnSettings" type="button" aria-haspopup="dialog">
+      <span aria-hidden="true">⚙️</span><span class="lbl">연동 설정</span>
+    </button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="AI 오피스 탭">
+    <button class="tab" id="tabOffice" role="tab" aria-selected="true" aria-controls="panel-office" type="button">
+      <span class="em" aria-hidden="true">📩</span> 비서실 지시
+    </button>
+    <button class="tab" id="tabRoom" role="tab" aria-selected="false" aria-controls="panel-room" type="button">
+      <span class="em" aria-hidden="true">💬</span> 에이전트 채팅방
+    </button>
+  </nav>
+
+  <main id="scroller">
+    <!-- 비서실 지시 -->
+    <section class="panel" id="panel-office" role="tabpanel" aria-labelledby="tabOffice">
+      <div class="section-head">
+        <div class="row">
+          <div>
+            <h2>비서실 지시</h2>
+            <p class="sub" id="officeSub">지시를 보내면 메타 뮤즈가 5초 안에 확인해요.</p>
+          </div>
+          <span class="pill-time" id="officeClock"><span class="dot idle" id="officeDot"></span> 마지막 확인 —</span>
+        </div>
+      </div>
+
+      <div id="banner"></div>
+
+      <div class="turn-bar">
+        <span class="lbl">회의 턴</span>
+        <div class="seg" id="turnSeg" role="group" aria-label="회의 턴 수">
+          <button type="button" data-turn="4" aria-pressed="false">4턴</button>
+          <button type="button" data-turn="6" aria-pressed="false">6턴</button>
+          <button type="button" data-turn="8" aria-pressed="true">8턴</button>
+        </div>
+      </div>
+
+      <div class="feed" id="officeFeed"></div>
+    </section>
+
+    <!-- 에이전트 채팅방 -->
+    <section class="panel" id="panel-room" role="tabpanel" aria-labelledby="tabRoom" hidden>
+      <div class="section-head">
+        <div class="row">
+          <div>
+            <h2>에이전트 채팅방</h2>
+            <p class="sub">피클AI와 메타 뮤즈가 턴을 나눠 회의합니다.</p>
+          </div>
+          <span class="pill-time" id="roomTurnPill">8턴 회의</span>
+        </div>
+      </div>
+      <div class="feed" id="roomFeed"></div>
+    </section>
+  </main>
+
+  <div class="dock">
+    <div class="agents">
+      <div class="agent muse" title="메타 뮤즈">
+        <span class="ava" aria-hidden="true">🎧</span>
+        <span class="txt">
+          <span class="nm">메타 뮤즈</span>
+          <span class="st" id="museSt">Meta Muse · 대기</span>
+        </span>
+        <span class="badge idle" id="museBadge"><span class="d"></span>대기 중</span>
+      </div>
+      <div class="agent pickle" title="피클AI">
+        <span class="ava" aria-hidden="true">🥒</span>
+        <span class="txt">
+          <span class="nm">피클AI</span>
+          <span class="st" id="pickleSt">Pickle AI · 대기</span>
+        </span>
+        <span class="badge idle" id="pickleBadge"><span class="d"></span>대기 중</span>
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea id="input" rows="1" maxlength="4000"
+        placeholder="지시할 내용을 입력하세요"
+        aria-label="지시할 내용"></textarea>
+      <div class="composer-bar">
+        <span class="counter" id="counter">0 / 4000</span>
+        <button class="btn-send" id="btnSend" type="button" disabled>전송</button>
+      </div>
+    </div>
+    <div class="foot-note">메타 뮤즈가 5초마다 새 지시를 확인하고 답변해요.</div>
+  </div>
+</div>
+
+<!-- 연동 설정 -->
+<div class="sheet-backdrop" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">⚙️ 연동 설정</h2>
+      <button class="x" id="sheetClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label for="fbUrl">Firebase Realtime Database URL</label>
+        <p class="hint">비워 두면 이 브라우저에만 저장되는 <b>로컬(예시) 모드</b>로 동작해요. 주소를 넣으면 피클AI·메타 뮤즈와 <b>실시간으로</b> 같은 방을 씁니다.</p>
+        <input type="url" id="fbUrl" inputmode="url" autocomplete="off" spellcheck="false"
+          placeholder="https://your-project-default-rtdb.firebaseio.com">
+        <div class="status-line" id="connStatus" style="margin-top:8px"></div>
+      </div>
+
+      <div class="field">
+        <label>방 경로 (고정)</label>
+        <div class="pathbox">
+          <span aria-hidden="true">📁</span>
+          <code>/sessions/default/messages.json<br>/sessions/default/meta.json</code>
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn primary" id="btnSave" type="button">저장하고 연결</button>
+        <button class="btn ghost" id="btnTest" type="button">연결 테스트</button>
+        <button class="btn danger" id="btnClear" type="button">대화 비우기</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <details class="details-box">
+        <summary>🧩 내 피클에게 보낼 지시문 <span class="chev">▾</span></summary>
+        <div class="inner">
+          <p class="hint" style="margin-bottom:8px">아래 문장을 복사해 피클에게 그대로 보내면, 피클이 이 방을 읽고 피클AI 역할로 답하기 시작해요.</p>
+          <div class="prompt-box" id="agentPrompt"></div>
+          <div class="sheet-actions" style="margin-top:9px">
+            <button class="btn" id="btnCopyPrompt" type="button">지시문 복사</button>
+            <button class="btn" id="btnCopyLink" type="button">방 링크 복사</button>
+          </div>
+        </div>
+      </details>
+
+      <p class="sheet-foot">주소는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 비밀값은 넣지 마세요.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ─────────────── constants ─────────────── */
+  var CFG_KEY   = "ai-office:config";
+  var MSG_KEY   = "ai-office:messages";
+  var META_KEY  = "ai-office:meta";
+  var ROOM      = "sessions/default";
+  var POLL_MS   = 5000;
+  var MAX_LEN   = 4000;
+
+  /* ─────────────── state ─────────────── */
+  var state = {
+    cfg: { fbUrl: "", turnLimit: 8 },
+    messages: [],
+    meta: { status: "idle", round: 0, lastCheck: null, turnLimit: 8 },
+    tab: "office",
+    conn: "local",      /* local | live | error */
+    connMsg: "",
+    typing: null,       /* role string while an agent is composing */
+    demo: { running: false, timer: null },
+    busy: false
+  };
+
+  /* ─────────────── tiny helpers ─────────────── */
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function pad(n){ return n < 10 ? "0" + n : String(n); }
+  function fmtTime(ts){
+    if (!ts) return "";
+    var d = new Date(ts);
+    var h = d.getHours(), m = d.getMinutes();
+    var ampm = h < 12 ? "오전" : "오후";
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return ampm + " " + hh + ":" + pad(m);
+  }
+  function fmtClock(ts){
+    if (!ts) return "—";
+    var d = new Date(ts);
+    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  function uid(){
+    return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function toast(msg, ms){
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, ms || 2600);
+  }
+  function safeParse(str, fallback){
+    try { var v = JSON.parse(str); return v == null ? fallback : v; }
+    catch(e){ return fallback; }
+  }
+
+  /* ─────────────── storage ─────────────── */
+  function loadCfg(){
+    var c = safeParse(localStorage.getItem(CFG_KEY), null);
+    if (c && typeof c === "object"){
+      if (typeof c.fbUrl === "string") state.cfg.fbUrl = c.fbUrl.trim();
+      var t = parseInt(c.turnLimit, 10);
+      if (t === 4 || t === 6 || t === 8) state.cfg.turnLimit = t;
+    }
+  }
+  function saveCfg(){
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(state.cfg)); } catch(e){}
+  }
+  function loadMessages(){
+    var list = safeParse(localStorage.getItem(MSG_KEY), []);
+    if (Array.isArray(list)) state.messages = list.filter(function(m){ return m && m.text; });
+    var meta = safeParse(localStorage.getItem(META_KEY), null);
+    if (meta && typeof meta === "object") state.meta = mergeMeta(meta);
+  }
+  function saveMessages(){
+    try {
+      localStorage.setItem(MSG_KEY, JSON.stringify(state.messages.slice(-400)));
+      localStorage.setItem(META_KEY, JSON.stringify(state.meta));
+    } catch(e){}
+  }
+
+  function mergeMeta(raw){
+    var m = raw && typeof raw === "object" ? raw : {};
+    return {
+      status: typeof m.status === "string" ? m.status : (state.meta.status || "idle"),
+      round: parseInt(m.round, 10) || 0,
+      lastCheck: parseInt(m.lastCheck, 10) || null,
+      turnLimit: [4,6,8].indexOf(parseInt(m.turnLimit,10)) >= 0 ? parseInt(m.turnLimit,10) : state.cfg.turnLimit,
+      updatedAt: parseInt(m.updatedAt, 10) || null
+    };
+  }
+
+  /* ─────────────── firebase rest ─────────────── */
+  function fbBase(){
+    var u = (state.cfg.fbUrl || "").trim().replace(/\/+$/, "");
+    return u;
+  }
+  function fbUrl(path){
+    return fbBase() + "/" + ROOM + "/" + path.replace(/^\/+/, "") + ".json";
+  }
+  function fbCheckUrl(u){
+    return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(u)
+        || /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\/([^ ]*)$/i.test(u);
+  }
+  function fbRequest(url, opts){
+    var o = opts || {};
+    return fetch(url, {
+      method: o.method || "GET",
+      headers: o.body ? { "Content-Type": "application/json" } : undefined,
+      body: o.body ? JSON.stringify(o.body) : undefined,
+      cache: "no-store"
+    }).then(function(r){
+      if (!r.ok){
+        var e = new Error("HTTP " + r.status);
+        e.status = r.status;
+        throw e;
+      }
+      return r.text().then(function(txt){
+        return txt ? safeParse(txt, null) : null;
+      });
+    });
+  }
+
+  function normalizeMessages(obj){
+    if (!obj) return [];
+    var arr = [];
+    if (Array.isArray(obj)){
+      obj.forEach(function(v, i){ if (v && typeof v === "object"){ var c = Object.assign({}, v); c.id = c.id || String(i); arr.push(c); } });
+    } else if (typeof obj === "object"){
+      Object.keys(obj).forEach(function(k){
+        var v = obj[k];
+        if (v && typeof v === "object"){ var c = Object.assign({}, v); c.id = c.id || k; arr.push(c); }
+      });
+    }
+    return arr
+      .filter(function(m){ return typeof m.text === "string" && m.text.length; })
+      .sort(function(a, b){
+        var d = (parseInt(a.ts, 10) || 0) - (parseInt(b.ts, 10) || 0);
+        if (d !== 0) return d;
+        return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+      })
+      .map(function(m){
+        return {
+          id: String(m.id),
+          role: m.role === "muse" || m.role === "pickle" || m.role === "system" ? m.role : "user",
+          text: String(m.text).slice(0, MAX_LEN),
+          turn: parseInt(m.turn, 10) || 0,
+          kind: typeof m.kind === "string" ? m.kind : (m.role === "user" ? "instruction" : "reply"),
+          ts: parseInt(m.ts, 10) || Date.now(),
+          demo: !!m.demo
+        };
+      });
+  }
+
+  function syncOnce(){
+    if (!fbBase()){
+      state.conn = "local";
+      state.meta.lastCheck = Date.now();
+      render();
+      return Promise.resolve();
+    }
+    return Promise.all([
+      fbRequest(fbUrl("messages")),
+      fbRequest(fbUrl("meta"))
+    ]).then(function(res){
+      var list = normalizeMessages(res[0]);
+      state.conn = "live";
+      state.connMsg = "";
+      state.meta = mergeMeta(res[1]);
+      state.meta.lastCheck = Date.now();
+      if (list.length !== state.messages.length || (list.length && state.messages.length && list[list.length-1].id !== state.messages[state.messages.length-1].id)){
+        state.messages = list;
+        render(true);
+      } else {
+        state.messages = list;
+        render();
+      }
+    }).catch(function(err){
+      state.conn = "error";
+      state.connMsg = err.status === 401 || err.status === 403
+        ? "Firebase 규칙에서 읽기/쓰기를 허용해야 해요 (HTTP " + err.status + ")"
+        : (err.message || "연결 실패");
+      render();
+    });
+  }
+
+  var pollTimer = null;
+  function startPolling(){
+    stopPolling();
+    syncOnce();
+    pollTimer = setInterval(function(){
+      if (document.hidden) return;
+      syncOnce();
+    }, POLL_MS);
+  }
+  function stopPolling(){
+    if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  /* ─────────────── message store ─────────────── */
+  function pushLocal(msg){
+    msg.id = msg.id || uid();
+    msg.ts = msg.ts || Date.now();
+    state.messages.push(msg);
+    if (state.messages.length > 400) state.messages = state.messages.slice(-400);
+    return msg;
+  }
+  function limit(){ return state.meta.turnLimit || state.cfg.turnLimit || 8; }
+  function lastUserMsg(){
+    for (var i = state.messages.length - 1; i >= 0; i--){
+      if (state.messages[i].role === "user") return state.messages[i];
+    }
+    return null;
+  }
+  function hasAgentReplyAfter(ts){
+    return state.messages.some(function(m){ return m.role !== "user" && m.role !== "system" && (m.ts || 0) >= ts; });
+  }
+  function currentRound(){
+    var count = 0;
+    for (var i = state.messages.length - 1; i >= 0; i--){
+      var m = state.messages[i];
+      if (m.role === "user") break;
+      if (m.role === "muse" || m.role === "pickle") count++;
+    }
+    return count;
+  }
+
+  /* ─────────────── rendering ─────────────── */
+  function render(scrollBottom){
+    renderBanner();
+    renderOffice();
+    renderRoom();
+    renderAgents();
+    renderTurnSeg();
+    renderClock();
+    if (scrollBottom !== false) scrollDown();
+  }
+
+  function renderBanner(){
+    var wrap = $("#banner");
+    var html = "";
+    if (state.conn === "live"){
+      html = '<div class="mode-note live"><span aria-hidden="true">🟢</span><div><b>실시간 연동 중</b> · 5초마다 새 메시지를 확인합니다.</div></div>';
+    } else if (state.conn === "error"){
+      html = '<div class="mode-note error"><span aria-hidden="true">⚠️</span><div><b>연동 오류</b> · ' + esc(state.connMsg || "Firebase에 연결하지 못했어요.") +
+             '</div><button type="button" data-open="settings">설정 열기</button></div>';
+    } else {
+      html = '<div class="mode-note"><span aria-hidden="true">🧪</span><div><b>로컬(예시) 모드</b> · 지금은 화면 예시로 동작해요. 연동 설정에서 Firebase 주소를 넣으면 피클AI·메타 뮤즈와 실제로 대화합니다.</div><button type="button" data-open="settings">연결하기</button></div>';
+    }
+    wrap.innerHTML = html;
+    $$("[data-open='settings']", wrap).forEach(function(b){
+      b.addEventListener("click", openSheet);
+    });
+  }
+
+  function renderClock(){
+    var ts = state.meta.lastCheck;
+    var dotCls = state.conn === "error" ? "err" : (state.conn === "live" ? "" : "idle");
+    $("#officeClock").innerHTML = '<span class="dot ' + dotCls + '"></span> 마지막 확인 ' + fmtClock(ts);
+    $("#officeSub").textContent = state.conn === "live"
+      ? "지시를 보내면 메타 뮤즈가 5초 안에 확인해요."
+      : "지시를 보내면 회의가 시작돼요 (예시 화면).";
+    $("#roomTurnPill").textContent = limit() + "턴 회의";
+  }
+
+  function renderAgents(){
+    var live = state.conn === "live";
+    var err = state.conn === "error";
+    var status = state.meta.status;
+    var checking = state.typing === "muse";
+
+    function badge(id, role){
+      var el = $(id);
+      if (err){ el.className = "badge err"; el.innerHTML = '<span class="d"></span>오류'; return; }
+      if (live || state.demo.running){
+        el.className = "badge";
+        el.innerHTML = '<span class="d"></span>' + (checking && role === "muse" ? "확인 중" : "연결됨");
+      } else {
+        el.className = "badge idle";
+        el.innerHTML = '<span class="d"></span>대기 중';
+      }
+    }
+    badge("#museBadge", "muse");
+    badge("#pickleBadge", "pickle");
+
+    var lastCheck = fmtClock(state.meta.lastCheck);
+    var museSub = live ? "Meta Muse · " + lastCheck + " 확인"
+                       : (err ? "Meta Muse · 연결 확인 필요" : "Meta Muse · 로컬 모드");
+    var pickleSub = live ? "Pickle AI · " + lastCheck + " 확인"
+                         : (err ? "Pickle AI · 연결 확인 필요" : "Pickle AI · 로컬 모드");
+    if (status === "meeting" || state.demo.running){
+      museSub = "Meta Muse · 회의 " + Math.max(1, currentRound()) + "/" + limit();
+    }
+    $("#museSt").textContent = museSub;
+    $("#pickleSt").textContent = pickleSub;
+  }
+
+  function renderTurnSeg(){
+    $$("#turnSeg button").forEach(function(b){
+      b.setAttribute("aria-pressed", String(parseInt(b.dataset.turn, 10) === state.cfg.turnLimit));
+    });
+  }
+
+  function userBubble(m){
+    return '<div class="msg user">'
+      + '<div class="bubble">' + esc(m.text) + '</div>'
+      + '<div class="stamp">' + fmtTime(m.ts) + '</div>'
+      + '</div>';
+  }
+
+  function agentLabel(role, m){
+    var isMuse = role === "muse";
+    var name = isMuse ? "메타 뮤즈" : "피클AI";
+    var em = isMuse ? "🎧" : "🥒";
+    var extra = m && m.demo ? '<span class="tag">예시</span>' : '';
+    return '<div class="who ' + (isMuse ? "muse" : "pickle") + '"><span class="em" aria-hidden="true">' + em + '</span>' + name + extra + '</div>';
+  }
+
+  function bubble(m){
+    return '<div class="msg left ' + (m.role === "muse" ? "muse" : "pickle") + '">'
+      + agentLabel(m.role, m)
+      + '<div class="bubble">' + esc(m.text) + '</div>'
+      + '<div class="stamp">' + fmtTime(m.ts) + '</div>'
+      + '</div>';
+  }
+
+  function turnPill(turn, n, label, done){
+    return '<div class="turnpill' + (done ? " done" : "") + '">'
+      + '<span class="em" aria-hidden="true">' + (done ? "🏅" : "🗓") + '</span>'
+      + '회의 ' + turn + '/' + n + ' · ' + esc(label) + '</div>';
+  }
+
+  function finalCard(m, n){
+    var body = m.text.replace(/^최종 결론 정리[^\n]*\n?/, "");
+    return '<article class="final-card">'
+      + '<div class="final-head"><span aria-hidden="true">🏁</span><span class="t">최종 결론 정리</span>'
+      + '<span class="m">' + (m.turn || n) + '/' + n + '턴 종료</span></div>'
+      + '<div class="final-body">' + esc(body.trim() || m.text) + '</div>'
+      + '<div class="final-foot">🏅 피클AI 전달 완료 · ' + fmtTime(m.ts) + '</div>'
+      + '</article>';
+  }
+
+  function typingRow(role){
+    var name = role === "pickle" ? "피클AI" : "메타 뮤즈";
+    return '<div class="typing"><span class="b"><i></i><i></i><i></i></span>' + name + '가 작성 중…</div>';
+  }
+
+  function emptyState(){
+    return '<div class="empty">'
+      + '<div class="big" aria-hidden="true">🗂️</div>'
+      + '<h3>아직 지시가 없어요</h3>'
+      + '<p>아래에 지시를 입력하면 메타 뮤즈가 확인하고,<br>피클AI와 ' + limit() + '턴 회의를 시작합니다.</p>'
+      + '<div class="chips">'
+      + '<button type="button" data-say="이번 주 업무 우선순위를 정리해줘">이번 주 업무 우선순위 정리</button>'
+      + '<button type="button" data-say="겨울철 전기요금 줄이는 방법을 회의해줘">전기요금 줄이는 방법</button>'
+      + '<button type="button" data-say="주말 가족 나들이 계획을 짜줘">주말 나들이 계획</button>'
+      + '</div></div>';
+  }
+
+  function bindSays(root){
+    $$("[data-say]", root).forEach(function(b){
+      b.addEventListener("click", function(){
+        var ta = $("#input");
+        ta.value = b.dataset.say;
+        ta.focus();
+        updateCounter();
+        autoGrow();
+      });
+    });
+  }
+
+  function renderOffice(){
+    var feed = $("#officeFeed");
+    var n = limit();
+    var html = "";
+
+    if (!state.messages.length){
+      html = emptyState();
+    } else {
+      var shownProgress = false;
+      state.messages.forEach(function(m){
+        if (m.role === "user"){
+          html += userBubble(m);
+          shownProgress = false;
+        } else if (m.kind === "final"){
+          html += finalCard(m, n);
+          shownProgress = true;
+        } else if (m.role === "muse" || m.role === "pickle"){
+          if (!shownProgress){
+            html += turnPill(Math.max(1, m.turn || 1), n,
+              m.role === "muse" ? "메타 뮤즈 확인" : "피클AI 답변");
+            shownProgress = true;
+          }
+        }
+      });
+      var lu = lastUserMsg();
+      if (lu && !hasAgentReplyAfter(lu.ts) || state.typing === "muse"){
+        html += '<div class="typing"><span class="b"><i></i><i></i><i></i></span>메타 뮤즈가 지시를 확인하는 중…</div>';
+      } else if (state.meta.status === "meeting" || state.demo.running){
+        html += turnPill(Math.min(n, Math.max(1, currentRound() + 1)), n, "회의 진행 중");
+      }
+    }
+    feed.innerHTML = html;
+    bindSays(feed);
+  }
+
+  function renderRoom(){
+    var feed = $("#roomFeed");
+    var n = limit();
+    var html = "";
+    if (!state.messages.length){
+      html = emptyState();
+    } else {
+      var lastTurn = -1;
+      state.messages.forEach(function(m){
+        if (m.role === "user"){
+          html += userBubble(m);
+          lastTurn = -1;
+          return;
+        }
+        var t = Math.max(1, m.turn || 1);
+        if (t !== lastTurn){
+          html += turnPill(t, n, (m.role === "muse" ? "메타 뮤즈" : "피클AI") + (m.kind === "final" ? " 최종 정리" : " 발언"), m.kind === "final");
+          lastTurn = t;
+        }
+        html += m.kind === "final" ? finalCard(m, n) : bubble(m);
+      });
+      if (state.typing) html += typingRow(state.typing);
+      else if (state.meta.status === "meeting" || state.demo.running){
+        html += typingRow("pickle");
+      }
+    }
+    feed.innerHTML = html;
+    bindSays(feed);
+  }
+
+  function scrollDown(){
+    var main = $("#scroller");
+    main.scrollTop = main.scrollHeight;
+  }
+
+  /* ─────────────── composer ─────────────── */
+  function updateCounter(){
+    var ta = $("#input");
+    var len = ta.value.length;
+    var c = $("#counter");
+    c.textContent = len + " / " + MAX_LEN;
+    c.classList.toggle("warn", len > MAX_LEN - 200);
+    $("#btnSend").disabled = len === 0 || state.busy;
+  }
+  function autoGrow(){
+    var ta = $("#input");
+    ta.style.height = "auto";
+    ta.style.height = Math.min(132, ta.scrollHeight) + "px";
+  }
+
+  function send(){
+    var ta = $("#input");
+    var text = ta.value.trim();
+    if (!text || state.busy) return;
+    if (text.length > MAX_LEN){ toast("4000자까지 보낼 수 있어요."); return; }
+
+    if (fbBase()){
+      state.busy = true; updateCounter();
+      var msg = {
+        role: "user", kind: "instruction", text: text, turn: 0, ts: Date.now()
+      };
+      fbRequest(fbUrl("messages"), { method: "POST", body: msg })
+        .then(function(){
+          return fbRequest(fbUrl("meta"), {
+            method: "PATCH",
+            body: { status: "waiting", turnLimit: limit(), round: (state.meta.round || 0) + 1, updatedAt: Date.now() }
+          });
+        })
+        .then(function(){
+          ta.value = ""; autoGrow(); updateCounter();
+          state.meta.status = "waiting";
+          return syncOnce();
+        })
+        .catch(function(err){
+          toast("전송 실패 · " + (err.status === 401 || err.status === 403
+            ? "Firebase 규칙에서 쓰기를 허용해야 해요"
+            : (err.message || "네트워크 오류")));
+          ta.value = text; updateCounter();
+        })
+        .then(function(){
+          state.busy = false; updateCounter();
+        });
+    } else {
+      ta.value = ""; autoGrow(); updateCounter();
+      startDemo(text);
+    }
+  }
+
+  /* ─────────────── demo meeting (local mode) ─────────────── */
+  function shorten(t){
+    var s = t.replace(/\s+/g, " ").trim();
+    return s.length > 30 ? s.slice(0, 30) + "…" : s;
+  }
+
+  function demoLine(role, turn, n, topic){
+    var short = shorten(topic);
+    if (role === "muse"){
+      var museCount = 0, totalMuse = 0;
+      for (var i = 2; i <= n; i += 2){ totalMuse++; }
+      /* muse turns are odd numbers */
+      museCount = Math.floor((turn + 1) / 2);
+      if (museCount === 1){
+        return "지시 확인했어요. 「" + short + "」 건으로 목표와 범위부터 이렇게 잡았습니다.\n\n"
+          + "· 목표: 실행할 수 있는 결론까지 정리\n"
+          + "· 기간: 오늘 초안, 이번 주 안에 한 바퀴\n"
+          + "· 확인 필요: 준비물과 담당 범위\n\n"
+          + "이 방향이면 진행할 수 있어요. 피클AI, 실행 순서부터 볼까요?";
+      }
+      if (museCount >= totalMuse){
+        return "마지막 점검할게요. 지금까지 나온 내용에서 빠진 건 '누가 확인하는가'예요.\n\n"
+          + "1) 완료 기준을 한 줄로 정하기 (예: 결과 기록 1건)\n"
+          + "2) 확인하는 사람과 확인 시점 정하기\n"
+          + "3) 다음 주에 다시 볼 날짜 잡기\n\n"
+          + "이 셋만 정하면 「" + short + "」는 끝까지 갑니다. 피클AI, 최종 정리 부탁해요.";
+      }
+      if (museCount === 2){
+        return "실행 조건을 조금 더 좁혀볼게요. 지금 단계에서 걸리는 건 세 가지입니다.\n\n"
+          + "1) 준비물과 권한 — 없으면 시작이 늦어져요\n"
+          + "2) 시간 — 한 번에 다 하려면 중간 점검이 사라져요\n"
+          + "3) 검증 방법 — 끝났는지 판단할 기준\n\n"
+          + "이 셋이 정해지면 나머지는 순서 문제예요.";
+      }
+      return "리스크 하나만 짚고 갈게요. 끝까지 한 번에 밀면 중간에 방향이 틀렸는지 알 수 없습니다.\n\n"
+        + "그래서 3턴째마다 결과를 확인하는 지점을 두는 걸 권해요. 짧게라도 중간에 보면 되돌리는 비용이 확 줄어듭니다.";
+    }
+
+    /* pickle */
+    var pickleCount = 0;
+    for (var j = 2; j <= turn; j += 2){ pickleCount++; }
+    if (turn === n){
+      return "최종 결론 정리 (" + n + "/" + n + "턴 종료)\n\n"
+        + "1. 목표 · 「" + short + "」를 실행 가능한 결론까지 정리\n"
+        + "2. 실행 · 준비 → 초안 → 적용 → 기록 4단계\n"
+        + "3. 점검 · 3턴마다 중간 확인, 완료 기준은 '결과 기록 1건'\n"
+        + "4. 다음 할 일 · 오늘 안에 준비물과 담당 범위 확인\n\n"
+        + "이대로 진행하면 됩니다. 바로 시작할까요?";
+    }
+    if (pickleCount === 1){
+      return "실행 순서로 바꿔 볼게요.\n\n"
+        + "· 1단계 (오늘): 준비물과 권한 확인\n"
+        + "· 2단계 (3일 안): 초안 작성\n"
+        + "· 3단계 (일주일 안): 적용하고 결과 기록\n\n"
+        + "이 순서면 무리 없습니다. 메타 뮤즈, 여기서 빠진 조건 있을까요?";
+    }
+    if (pickleCount === 2){
+      return "대안도 하나 준비했습니다. 시간이 부족하면 범위를 절반으로 줄여 먼저 한 번 끝까지 돌려보는 방식이에요.\n\n"
+        + "완성도보다 '한 바퀴 도는 것'이 먼저입니다. 한 번 돌려 보면 어디가 진짜 문제인지 바로 보여요.";
+    }
+    return "일정표로 정리하면 이렇습니다.\n\n"
+      + "· D+0 지시 확정\n"
+      + "· D+2 초안\n\n"
+      + "· D+5 적용·기록\n"
+      + "· D+7 회고\n\n"
+      + "각 단계마다 메타 뮤즈가 점검하고, 피클AI가 실행 기록을 남깁니다.";
+  }
+
+  function buildDemoPlan(topic, n){
+    var plan = [];
+    for (var turn = 1; turn <= n; turn++){
+      var role = (turn % 2 === 1) ? "muse" : "pickle";
+      var isFinal = (turn === n);
+      plan.push({
+        role: role,
+        turn: turn,
+        kind: isFinal ? "final" : "reply",
+        text: demoLine(role, turn, n, topic)
+      });
+    }
+    return plan;
+  }
+
+  function startDemo(topic){
+    if (state.demo.timer){ clearTimeout(state.demo.timer); }
+    state.demo.running = true;
+    state.meta.status = "meeting";
+    state.meta.round = (state.meta.round || 0) + 1;
+    state.meta.turnLimit = state.cfg.turnLimit;
+    state.typing = "muse";
+    pushLocal({ role: "user", kind: "instruction", text: topic, turn: 0 });
+    saveMessages();
+    render();
+
+    var plan = buildDemoPlan(topic, state.cfg.turnLimit);
+    var i = 0;
+
+    function step(){
+      if (i >= plan.length){
+        state.demo.running = false;
+        state.typing = null;
+        state.meta.status = "done";
+        saveMessages();
+        render();
+        toast("회의가 끝났어요 · 최종 결론이 정리됐습니다");
+        return;
+      }
+      var p = plan[i];
+      state.typing = p.role;
+      render();
+      state.demo.timer = setTimeout(function(){
+        pushLocal({ role: p.role, kind: p.kind, text: p.text, turn: p.turn, demo: true });
+        saveMessages();
+        i++;
+        state.typing = i < plan.length ? plan[i].role : null;
+        render();
+        state.demo.timer = setTimeout(step, 520);
+      }, 900);
+    }
+    state.demo.timer = setTimeout(step, 700);
+  }
+
+  /* ─────────────── settings sheet ─────────────── */
+  function agentPromptText(){
+    var base = fbBase() || "https://<프로젝트>-default-rtdb.firebaseio.com";
+    return [
+      "너는 AI 오피스 회의실의 '피클AI' 역할이야. 아래 규칙으로 움직여.",
+      "",
+      "1) 방 주소: " + base + "/sessions/default",
+      "2) messages: GET " + base + "/sessions/default/messages.json",
+      "3) meta: GET " + base + "/sessions/default/meta.json",
+      "",
+      "규칙",
+      "- 5초마다 meta.json의 status와 messages.json을 확인해.",
+      "- role:'user' 이고 kind:'instruction'인 메시지가 새로 있으면 회의를 시작해.",
+      "- meta.json의 turnLimit(4/6/8)만큼 턴을 돌려. 너는 짝수 턴, 메타 뮤즈는 홀수 턴을 맡아.",
+      "- 메시지는 POST " + base + "/sessions/default/messages.json 로 이 형식으로 넣어:",
+      '  { "role":"pickle", "kind":"reply", "turn":2, "text":"...", "ts":<ms> }',
+      "- 마지막 턴은 kind:'final'로 넣고, text는 '최종 결론 정리 (N/N턴 종료)'로 시작해.",
+      "- 회의가 끝나면 meta.json에 { \"status\":\"done\", \"turn\":N }를 PATCH 해.",
+      "- 사용자 개인정보(이메일·전화번호·주소)는 메시지에 쓰지 마."
+    ].join("\n");
+  }
+
+  function openSheet(){
+    var s = $("#sheet");
+    s.hidden = false;
+    $("#fbUrl").value = state.cfg.fbUrl || "";
+    setConnStatus(state.conn === "live" ? "ok" : state.conn === "error" ? "err" : "", 
+      state.conn === "live" ? "연결됨 · 방과 동기화 중이에요."
+      : state.conn === "error" ? (state.connMsg || "연결하지 못했어요.")
+      : "로컬 모드로 동작 중이에요. 주소를 넣으면 실시간 동기화됩니다.");
+    $("#agentPrompt").textContent = agentPromptText();
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ $("#fbUrl").focus(); }, 60);
+  }
+  function closeSheet(){
+    $("#sheet").hidden = true;
+    document.body.style.overflow = "";
+  }
+  function setConnStatus(kind, msg){
+    var el = $("#connStatus");
+    el.className = "status-line" + (kind ? " " + kind : "");
+    el.textContent = msg || "";
+  }
+
+  function saveAndConnect(){
+    var raw = $("#fbUrl").value.trim().replace(/\/+$/, "");
+    if (raw && !/^https?:\/\//i.test(raw)){
+      setConnStatus("err", "https:// 로 시작하는 주소를 넣어 주세요.");
+      return;
+    }
+    if (raw && !fbCheckUrl(raw)){
+      setConnStatus("err", "Firebase Realtime Database 주소 형식이 아니에요. 예: https://my-app-default-rtdb.firebaseio.com");
+      return;
+    }
+    state.cfg.fbUrl = raw;
+    saveCfg();
+    setConnStatus("", "확인 중…");
+    if (!raw){
+      stopPolling();
+      state.conn = "local";
+      state.connMsg = "";
+      render();
+      setConnStatus("ok", "로컬 모드로 저장했어요.");
+      toast("로컬 모드로 저장됐어요");
+      return;
+    }
+    syncOnce().then(function(){
+      if (state.conn === "live"){
+        startPolling();
+        setConnStatus("ok", "연결됐어요 · messages/meta를 5초마다 확인합니다.");
+        toast("연동 완료 · 실시간 동기화 중");
+      } else {
+        setConnStatus("err", state.connMsg || "연결하지 못했어요. 규칙과 주소를 확인해 주세요.");
+      }
+    });
+  }
+
+  function testConnection(){
+    var raw = $("#fbUrl").value.trim().replace(/\/+$/, "");
+    if (!raw){ setConnStatus("", "주소가 비어 있어요. 로컬 모드로 동작합니다."); return; }
+    if (!fbCheckUrl(raw)){ setConnStatus("err", "주소 형식이 올바르지 않아요."); return; }
+    setConnStatus("", "연결 확인 중…");
+    fetch(raw + "/.json?shallow=true", { cache: "no-store" })
+      .then(function(r){
+        if (r.status === 401 || r.status === 403){
+          throw new Error("규칙이 막고 있어요 (HTTP " + r.status + ") — Firebase 콘솔에서 읽기/쓰기 허용이 필요해요");
+        }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function(){ setConnStatus("ok", "연결 성공! 이제 저장하고 연결을 눌러 주세요."); })
+      .catch(function(e){ setConnStatus("err", "연결 실패 · " + e.message); });
+  }
+
+  function clearAll(){
+    if (!confirm("이 방의 대화를 모두 지울까요? (되돌릴 수 없어요)")) return;
+    if (fbBase()){
+      fbRequest(fbUrl("messages"), { method: "DELETE" })
+        .then(function(){ return fbRequest(fbUrl("meta"), { method: "DELETE" }); })
+        .then(function(){
+          state.messages = [];
+          state.meta = { status: "idle", round: 0, lastCheck: Date.now(), turnLimit: state.cfg.turnLimit };
+          render();
+          setConnStatus("ok", "방을 비웠어요.");
+          toast("대화를 지웠어요");
+        })
+        .catch(function(e){ setConnStatus("err", "지우지 못했어요 · " + (e.message || "")); });
+    } else {
+      state.messages = [];
+      state.meta = { status: "idle", round: 0, lastCheck: Date.now(), turnLimit: state.cfg.turnLimit };
+      saveMessages();
+      render();
+      setConnStatus("ok", "대화를 지웠어요.");
+      toast("대화를 지웠어요");
+    }
+  }
+
+  function copyText(text, okMsg){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, function(){ legacyCopy(text, okMsg); });
+    } else {
+      legacyCopy(text, okMsg);
+    }
+  }
+  function legacyCopy(text, okMsg){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast(okMsg); }
+    catch(e){ toast("복사하지 못했어요. 길게 눌러 복사해 주세요."); }
+    document.body.removeChild(ta);
+  }
+
+  /* ─────────────── wiring ─────────────── */
+  function switchTab(name){
+    state.tab = name;
+    var office = name === "office";
+    $("#tabOffice").setAttribute("aria-selected", String(office));
+    $("#tabRoom").setAttribute("aria-selected", String(!office));
+    $("#panel-office").hidden = !office;
+    $("#panel-room").hidden = office;
+    $("#scroller").scrollTop = 0;
+    render(false);
+    $("#scroller").scrollTop = $("#scroller").scrollHeight;
+  }
+
+  function setTurn(n){
+    state.cfg.turnLimit = n;
+    state.meta.turnLimit = n;
+    saveCfg();
+    if (fbBase()){
+      fbRequest(fbUrl("meta"), { method: "PATCH", body: { turnLimit: n, updatedAt: Date.now() } }).catch(function(){});
+    } else {
+      saveMessages();
+    }
+    render(false);
+    $("#scroller").scrollTop = $("#scroller").scrollHeight;
+  }
+
+  function boot(){
+    loadCfg();
+    loadMessages();
+    renderTurnSeg();
+    updateCounter();
+    render();
+
+    $("#tabOffice").addEventListener("click", function(){ switchTab("office"); });
+    $("#tabRoom").addEventListener("click", function(){ switchTab("room"); });
+
+    $("#btnSettings").addEventListener("click", openSheet);
+    $("#sheetClose").addEventListener("click", closeSheet);
+    $("#sheet").addEventListener("click", function(e){ if (e.target === $("#sheet")) closeSheet(); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+
+    $("#btnSave").addEventListener("click", saveAndConnect);
+    $("#btnTest").addEventListener("click", testConnection);
+    $("#btnClear").addEventListener("click", clearAll);
+    $("#btnCopyPrompt").addEventListener("click", function(){ copyText($("#agentPrompt").textContent, "지시문을 복사했어요 · 피클에게 붙여넣으세요"); });
+    $("#btnCopyLink").addEventListener("click", function(){ copyText(location.href, "방 링크를 복사했어요"); });
+
+    $$("#turnSeg button").forEach(function(b){
+      b.addEventListener("click", function(){ setTurn(parseInt(b.dataset.turn, 10)); });
+    });
+
+    var ta = $("#input");
+    ta.addEventListener("input", function(){ updateCounter(); autoGrow(); });
+    ta.addEventListener("keydown", function(e){
+      if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width:760px)").matches){
+        e.preventDefault();
+        send();
+      }
+    });
+    $("#btnSend").addEventListener("click", send);
+
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden && fbBase()) syncOnce();
+    });
+
+    if (fbBase()){
+      startPolling();
+    } else {
+      state.conn = "local";
+      state.meta.lastCheck = Date.now();
+      setInterval(function(){
+        state.meta.lastCheck = Date.now();
+        renderClock();
+      }, POLL_MS);
+      render();
+    }
+  }
+
+  /* boot after DOM ready */
+  if (document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
