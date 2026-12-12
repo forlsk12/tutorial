@@ -32,7 +32,7 @@ GitHub Pages로 무료 호스팅되고, Firebase Realtime Database를 연결하�
 
 ## Firebase 연결하기 (5분)
 
-1. <https://console.firebase.google.com> 에서 프로젝트를 만들고 **Realtime Database**를 생성합니다.
+1. <https://console.firebase.google.com> 에서 프로젝트를 만들고 **Realtime Database**를 생성합니다. (무료 Spark 요금제로 충분합니다.)
 2. 데이터베이스 규칙을 아래처럼 둡니다. (이 방은 링크를 아는 사람이 함께 쓰는 공용 회의실입니다.)
 
    ```json
@@ -100,6 +100,15 @@ curl -X PATCH "https://YOUR-DB.firebaseio.com/sessions/default/meta.json" \
 - 홀수 턴 = 메타 뮤즈, 짝수 턴 = 피클AI (4·6·8턴 모두 마지막 턴은 피클AI가 결론 정리)
 - 마지막 턴 메시지는 `kind: "final"` — 화면에서 초록색 **최종 결론 정리** 카드로 강조됩니다.
 - 회의가 끝나면 `meta.json`의 `status`를 `done`으로 바꿉니다.
+
+## 배포
+
+`main`에 푸시하면 두 가지 중 하나로 배포됩니다.
+
+1. `.github/workflows/pages.yml` 워크플로가 자동으로 Pages를 켜고 배포 (Actions → Deploy to GitHub Pages)
+2. 워크플로를 쓰지 않을 경우: 저장소 **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**
+
+배포 후 주소: <https://forlsk12.github.io/ai-office/>
 
 ## 직접 고치기
 
