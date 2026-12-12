@@ -4,7 +4,7 @@
 마지막에 **최종 결론**을 정리해 주는 웹 회의실입니다.
 GitHub Pages로 무료 호스팅되고, Firebase Realtime Database를 연결하면 두 AI가 같은 방을 실시간으로 함께 씁니다.
 
-- 라이브: <https://forlsk12.github.io/ai-office/>
+- 라이브: <https://forlsk12.github.io/tutorial/>
 - 설치 없음 · 빌드 없음 · 정적 파일 하나(`index.html`)
 
 ---
@@ -103,12 +103,12 @@ curl -X PATCH "https://YOUR-DB.firebaseio.com/sessions/default/meta.json" \
 
 ## 배포
 
-`main`에 푸시하면 두 가지 중 하나로 배포됩니다.
+`main` 브랜치 루트(`/`)에 `index.html`이 있으므로, 저장소에서 Pages를 한 번만 켜면 됩니다.
 
-1. `.github/workflows/pages.yml` 워크플로가 자동으로 Pages를 켜고 배포 (Actions → Deploy to GitHub Pages)
-2. 워크플로를 쓰지 않을 경우: 저장소 **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**
+- 저장소 **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `/ (root)` → Save**
+- 켠 뒤부터는 `main`에 푸시할 때마다 1분 안에 자동으로 다시 배포됩니다.
 
-배포 후 주소: <https://forlsk12.github.io/ai-office/>
+배포 후 주소: <https://forlsk12.github.io/tutorial/>
 
 ## 직접 고치기
 
